@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  SELLER
+  ADMIN
+}
+
+enum SellerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum Condition {
+  NEW
+  USED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum ShippingStatus {
+  PENDING
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentProvider {
+  STRIPE
+  PAYPAL
+  PAYSTACK
+  FLUTTERWAVE
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  sellerProfile SellerProfile?
+  orders       Order[]
+  reviews      Review[]
+}
+
+model SellerProfile {
+  id        String        @id @default(uuid())
+  userId    String        @unique
+  user      User          @relation(fields: [userId], references: [id])
+  shopName  String
+  documents Json
+  status    SellerStatus  @default(PENDING)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id             String          @id @default(uuid())
+  sellerId       String
+  seller         SellerProfile   @relation(fields: [sellerId], references: [id])
+  name           String
+  description    String
+  price          Decimal         @db.Decimal(10,2)
+  images         String[]
+  category       String?
+  condition      Condition
+  stock          Int             @default(0)
+  ratingAvg      Float           @default(0)
+  approvalStatus ApprovalStatus  @default(PENDING)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  orderItems     OrderItem[]
+  reviews        Review[]
+}
+
+model Order {
+  id            String         @id @default(uuid())
+  customerId    String
+  customer      User           @relation(fields: [customerId], references: [id])
+  totalPrice    Decimal        @db.Decimal(10,2)
+  paymentStatus PaymentStatus  @default(PENDING)
+  shippingStatus ShippingStatus @default(PENDING)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  items         OrderItem[]
+  payment       Payment?
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Decimal   @db.Decimal(10,2)
+}
+
+model Payment {
+  id           String          @id @default(uuid())
+  orderId      String          @unique
+  order        Order           @relation(fields: [orderId], references: [id])
+  sellerAmount Decimal         @db.Decimal(10,2)
+  platformFee  Decimal         @db.Decimal(10,2)
+  status       PaymentStatus
+  provider     PaymentProvider
+  createdAt    DateTime        @default(now())
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id       String   @id @default(uuid())
+  name     String
+  slug     String   @unique
+  parentId String?
+  parent   Category? @relation("CategoryToCategory", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryToCategory")
+}

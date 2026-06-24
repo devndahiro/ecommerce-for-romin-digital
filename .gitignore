@@ -1,0 +1,35 @@
+# Node
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Logs
+logs
+*.log
+
+# Env
+.env
+.env.*
+apps/api/.env
+apps/web/.env.local
+
+# Next.js
+.next/
+out/
+
+# Prisma
+prisma/*.db
+apps/api/prisma/dev.db
+apps/api/prisma/*.db
+apps/api/prisma/migrations/
+
+# Build
+/dist
+/apps/**/dist
+
+# Misc
+.DS_Store
+.idea
+.vscode/

@@ -1,0 +1,16 @@
+{
+  "name": "romin-digital-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "build:api": "npm --prefix apps/api run build",
+    "build:web": "npm --prefix apps/web run build",
+    "test:api": "npm --prefix apps/api run test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
